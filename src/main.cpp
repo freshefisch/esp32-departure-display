@@ -7,6 +7,7 @@
 #include "display.h"
 #include "transportapi.h"
 #include "departures.h"
+#include "sensors.h"
 
 
 namespace {
@@ -17,6 +18,7 @@ void setup() {
     Serial.begin(115200);
 
     initDisplay();
+    initSensors();
     connectToWifi();
 
     Serial.println("Setup finished.");
@@ -38,6 +40,9 @@ void loop() {
         drawDisplay(currentState, getDepartures());
         previousState = currentState;
     }
+
+    updateDisplayPower(consumeMotion() || isMotionActive());
+
 
     // If not connected, don't fetch departures
     if (!wifiReady || !isClockSynced()) {return;}

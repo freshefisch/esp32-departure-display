@@ -48,6 +48,8 @@ namespace {
         0b01000010,
         0b00000000 
     };
+
+    constexpr unsigned long DISPLAY_SLEEP_TIMEOUT = 20000;
 }
 
 extern "C" {
@@ -227,4 +229,29 @@ void drawDisplay(DisplayState state, const std::vector<Departure>& departures) {
 
 uint16_t textWidth (const String& text) {
     return static_cast<uint16_t>(display.getUTF8Width(text.c_str()));
+}
+
+void setDisplayPower(bool enabled) {
+    display.setPowerSave(enabled ? 0 : 1);
+}
+
+void updateDisplayPower(bool motion) {
+    static unsigned long lastMotion = 0;
+    static bool displayOn = true;
+
+    if (motion) {
+        lastMotion = millis();
+
+        if (!displayOn) {
+            Serial.println("Turning display on");
+            setDisplayPower(true);
+            displayOn = true;
+        }
+    }
+
+    if (displayOn && millis() - lastMotion >= DISPLAY_SLEEP_TIMEOUT) {
+        Serial.println("Turning display off");
+        setDisplayPower(false);
+        displayOn = false;
+    }
 }
