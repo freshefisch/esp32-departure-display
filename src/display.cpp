@@ -60,7 +60,7 @@ extern "C" {
 void initDisplay() {
     delay(1500);
 
-    Serial.println("Setting up display");
+    Serial.println("[INIT] Setting up display");
 
     SPI.begin(OLED_SCLK, -1, OLED_MOSI, OLED_CS);
     display.begin();
@@ -70,8 +70,6 @@ void initDisplay() {
 
     display.setFont(vbz_font);
     display.setFontPosTop();
-
-    Serial.println("Display set up");
 }
 
 
@@ -101,7 +99,7 @@ void clearDisplay() {
 
 
 void drawDepartures(const std::vector<Departure>& departures) {
-    Serial.println("--- Drawing departures...");
+    // Serial.println("[DISPLAY] Drawing departures");
 
     uint16_t columnWidthLine = COLUMN_MINWIDTH_LINE;
     uint16_t columnWidthEtd = COLUMN_MINWIDTH_ETD;
@@ -186,19 +184,19 @@ void drawDepartures(const std::vector<Departure>& departures) {
     }
 
     // Print all departures for debugging
-    for (const Departure& departure : departures) {
-        printDeparture(departure);
-    }
+    // for (const Departure& departure : departures) {
+    //     printDeparture(departure);
+    // }
 }
 
 
 void printDeparture(const Departure& departure) {
-    Serial.printf("%s %s %d (%ld s)\n", departure.line.c_str(), departure.destination.c_str(), departure.minutesRemaining(), departure.secondsRemaining());
+    Serial.printf("> %s %s %d (%ld s)\n", departure.line.c_str(), departure.destination.c_str(), departure.minutesRemaining(), departure.secondsRemaining());
 }
 
 
 void drawDisplay(DisplayState state, const std::vector<Departure>& departures) {
-    Serial.println("-- Drawing display...");
+    Serial.println("[DISPLAY] Drawing");
     display.clearBuffer();
 
     switch(state) {
@@ -243,14 +241,14 @@ void updateDisplayPower(bool motion) {
         lastMotion = millis();
 
         if (!displayOn) {
-            Serial.println("Turning display on");
+            Serial.println("[DISPLAY] Motion detected, waking display");
             setDisplayPower(true);
             displayOn = true;
         }
     }
 
     if (displayOn && millis() - lastMotion >= DISPLAY_SLEEP_TIMEOUT) {
-        Serial.println("Turning display off");
+        Serial.printf("[DISPLAY] No activity detected for %lu seconds, sleeping\n", DISPLAY_SLEEP_TIMEOUT/1000);
         setDisplayPower(false);
         displayOn = false;
     }

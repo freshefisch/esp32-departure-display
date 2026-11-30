@@ -55,7 +55,7 @@ bool updateDepartures() {
     firstUpdate = false;
     lastUpdate = millis();
 
-    Serial.println("\n- Updating cached departures...");
+    Serial.println("[DEPARTURES] Updating cache");
 
     if (departures.empty()) return false;
 

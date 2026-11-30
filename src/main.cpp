@@ -21,7 +21,7 @@ void setup() {
     initSensors();
     connectToWifi();
 
-    Serial.println("Setup finished.");
+    Serial.println("[INIT] Setup completed");
 }
 
 

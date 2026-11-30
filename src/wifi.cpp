@@ -28,15 +28,14 @@ void connectToWifi() {
     connectionStart = millis();
     lastAttempt = connectionStart;
 
-    Serial.println("Connecting to WiFi...");
+    Serial.println("[WIFI] Connecting...");
 }
 
 bool updateWifi() {
     if (isWifiConnected()) {
         // If we are connected and still "connecting"
         if (connecting) {
-            Serial.print("WiFi connected, ");
-            Serial.println("IP: " + getIp());
+            Serial.println("[WIFI] Connected - IP: " + getIp());
             initClock();
             connecting = false;
         }
@@ -48,7 +47,7 @@ bool updateWifi() {
     if (connecting) {
         // If we have been trying for longer than WIFI_TIMEOUT, give up
         if (millis() - connectionStart >= WIFI_TIMEOUT) {
-            Serial.println("WiFi connection timed out! Retrying in a couple seconds");
+            Serial.println("[WIFI ERROR] WiFi connection timed out! Retrying in a couple seconds");
 
             WiFi.disconnect();
             connecting = false;
@@ -78,9 +77,11 @@ String getIp() {
 void printWifiNetworks() {
     WiFi.mode(WIFI_STA);
 
-    Serial.println("Scanning WiFi networks...");
+    Serial.println("[WIFI] Scanning WiFi networks...");
 
     int networks = WiFi.scanNetworks();
+
+    Serial.println("[WIFI] Available networks:");
 
     for (int i = 0; i < networks; i++) {
         Serial.printf(
